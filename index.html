@@ -1,29 +1,172 @@
-<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#172c25"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><title>Daily Posting</title><style>
-*{box-sizing:border-box}body{font:16px system-ui,sans-serif;background:#f2f4f3;color:#172c25;margin:0}main{max-width:600px;margin:auto;padding: max(20px,env(safe-area-inset-top)) 16px 40px}h1{margin:0;font-size:28px}h2{font-size:18px;margin:0 0 12px}small{opacity:.7}section{background:white;border-radius:18px;padding:16px;margin:14px 0}button,input,textarea{font:inherit;border:1px solid #aab6b0;border-radius:10px;padding:10px;color:inherit;background:transparent}button{cursor:pointer}button.primary{background:#176b48;color:white;border:0;width:100%;margin-top:12px}label{display:block;font-size:14px}input[type=time],input[type=date]{width:100%;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats{display:flex;justify-content:space-between}.big{font-size:34px;font-weight:750}.track{height:9px;background:#cbd5d0;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;background:#20a66a}.task{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #8883;font-size:16px;cursor:pointer}.task input{width:24px;height:24px;accent-color:#168451;flex-shrink:0}.task time{font-variant-numeric:tabular-nums;font-weight:650}.task.done span,.task.done time{text-decoration:line-through;opacity:.45}.tabs{display:flex;gap:6px;margin:12px 0}.tabs button{flex:1;padding:8px;font-size:14px}.active{background:#176b48;color:white}textarea{width:100%;min-height:110px}summary{cursor:pointer;font-weight:650}#next{background:#e1f2e9;border-radius:12px;padding:12px;margin-top:12px}#message{color:#b45309;font-size:14px;white-space:pre-wrap} @media(prefers-color-scheme:dark){body{background:#101714;color:#e6eee9}section{background:#1c2923}#next{background:#243e31}.track{background:#405047}#message{color:#fbbf24}input{color-scheme:dark}}
-
-button:disabled,input:disabled{opacity:.48;cursor:default}input[type=password]{width:100%;margin-top:8px}input[type=date],input[type=time]{min-width:0;max-width:100%}.grid>*{min-width:0}.grid input{display:block}#syncStatus{font-size:14px;line-height:1.55;margin:8px 0 0}#notice{font-size:14px;line-height:1.55;white-space:pre-wrap;color:#b45309;margin-top:10px}#notice:empty{display:none}#cloudInfo{font-size:13px;line-height:1.55;margin:8px 0}.minor{width:100%;margin-top:8px}.task span{overflow-wrap:anywhere}.task{min-height:54px}.task input{margin:0}.task time{flex-shrink:0}.sync-actions{display:flex;gap:8px;margin-top:10px}.sync-actions button{flex:1;font-size:14px}#linkBox{border:1px solid #20a66a;border-radius:12px;padding:12px;margin-top:12px}#linkBox p{margin:0 0 8px}.help{font-size:13px;opacity:.78;line-height:1.55} [hidden]{display:none!important} @media(prefers-color-scheme:dark){#notice{color:#fbbf24}} 
-</style></head><body><main>
-<h1>Daily Posting</h1><small>V3.0 · Cloud Sync · 7 เพจ · 16 โพสต์</small>
-<section>
-<label>วันที่<input id="date" type="date"></label>
-<div class="stats"><div><small>ลงแล้ว</small><div class="big" id="count">0/0</div></div><div><small>คงเหลือ</small><div class="big" id="remaining">0</div></div></div>
-<div class="track"><div class="bar" id="bar"></div></div><small id="percent"></small><div id="next"></div>
-<div id="syncStatus" role="status"></div><p id="notice" role="status"></p>
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1220">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Daily Posting</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1220;--surface:#151e2d;--field:#0e1725;--line:#2b394d;--text:#edf3fc;--muted:#a0afc3;--blue:#96beff;--blue-fill:#284d81;--blue-soft:#1b3050;--green:#77dfb1;--green-soft:#143c31;--amber:#f4cb83;--red:#ffb1b9;--radius:22px}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif;min-width:0}
+main{width:100%;max-width:680px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 24px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 36px) max(16px,env(safe-area-inset-left,0px))}
+@media(display-mode:standalone){main{padding-top:max(76px,calc(env(safe-area-inset-top,0px) + 20px))}}
+body.standalone main{padding-top:max(76px,calc(env(safe-area-inset-top,0px) + 20px))}
+header{display:flex;align-items:center;gap:12px;margin:0 3px 24px;min-width:0}
+.brand-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;background:var(--blue-soft);color:var(--blue);border:1px solid #335382;border-radius:14px}
+.brand-copy{min-width:0;flex:1}
+h1{font-size:25px;line-height:1.2;letter-spacing:-.8px;margin:0 0 5px;font-weight:750}
+.subtitle{font-size:12px;color:var(--muted);margin:0}
+.version{font-size:11px;font-weight:650;color:var(--muted);padding:4px 8px;border:1px solid var(--line);border-radius:8px;align-self:flex-start;white-space:nowrap}
+h2{font-size:18px;line-height:1.4;margin:0;font-weight:700}
+p{margin:0}
+svg{width:20px;height:20px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.card{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 16px}
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:8px;display:block}
+button,input,textarea{font:inherit;color:inherit;max-width:100%}
+button{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;background:#1b293c;font-size:14px;font-weight:600;touch-action:manipulation;line-height:1.45}
+button:focus-visible,summary:focus-visible,.task:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:#a5c8ff;color:#10233d;border-color:#a5c8ff;width:100%;margin-top:12px}
+button.secondary{width:100%;color:var(--blue);background:var(--blue-soft);border-color:#3a577d;margin-top:14px}
+button.minor{width:100%;margin-top:8px}
+button.quiet{background:transparent;color:var(--muted)}
+label.field-label{display:block;color:var(--muted);font-size:13px;margin:14px 0 7px}
+input[type=password],textarea{display:block;width:100%;min-width:0;border:1px solid #41516a;border-radius:12px;background:var(--field);padding:12px;outline:none;font-size:16px}
+input[type=password]:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #96beff1a}
+input::placeholder,textarea::placeholder{color:#8293aa;opacity:1}
+textarea{min-height:145px;resize:vertical;line-height:1.65}
+.date-field{position:relative;display:flex;align-items:center;gap:12px;min-width:0;width:100%;height:55px;padding:0 14px;border:1px solid #41516a;border-radius:13px;overflow:hidden;background:var(--field);cursor:pointer;color:var(--text)}
+.date-field>svg{color:var(--blue);width:19px;height:19px}
+.date-field .date-chevron{width:15px;height:15px;color:var(--muted);margin-left:auto}
+#dateLabel{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:600}
+.date-field input[type=date]{position:absolute;inset:0;display:block;width:100%;min-width:0;max-width:100%;height:100%;margin:0;border:0;border-radius:inherit;padding:0;opacity:0;-webkit-appearance:none;appearance:none;font-size:16px;cursor:pointer;z-index:1}
+.date-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px #96beff22}
+.date-field:has(input:disabled){opacity:.6;cursor:default}
+.stats{display:flex;justify-content:space-between;gap:16px;margin-top:23px}
+.stat-label{color:var(--muted);font-size:12px;display:block;margin-bottom:2px}
+.big{font-size:36px;line-height:1.3;font-weight:750;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#count{color:var(--green)}
+.remaining-stat{text-align:right}
+.progress-copy{display:flex;align-items:center;justify-content:space-between;margin-top:16px;color:var(--muted);font-size:12px}
+.track{height:7px;background:#28364a;border-radius:20px;overflow:hidden;margin:8px 0 18px}
+.bar{height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .18s ease}
+#next{background:var(--blue-soft);border:1px solid #38557c;border-radius:15px;padding:14px 16px;min-width:0}
+.next-kicker{display:block;font-size:11px;font-weight:650;color:var(--blue);margin-bottom:5px}
+.next-content{display:flex;align-items:center;gap:14px;min-width:0}
+.next-time{font-size:24px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums;color:#c4dcff;white-space:nowrap;flex-shrink:0}
+.next-name{font-size:14px;line-height:1.55;min-width:0;overflow-wrap:anywhere}
+#next[data-state=complete]{background:var(--green-soft);border-color:#2c6554}
+#next[data-state=complete] .next-kicker{color:var(--green)}
+#next[data-state=empty]{background:var(--field);border-color:var(--line)}
+#next[data-state=empty] .next-kicker{color:var(--muted)}
+#syncStatus{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--muted);margin-top:13px;line-height:1.55}
+#syncStatus::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 auto;margin-top:6px}
+#syncStatus[data-state=ready]{color:var(--green)}
+#syncStatus[data-state=busy]{color:var(--blue)}
+#notice{white-space:pre-wrap;font-size:13px;line-height:1.6;background:var(--blue-soft);color:#c4dcff;border:1px solid #38557c;border-radius:12px;padding:10px 12px;margin-top:12px;overflow-wrap:anywhere}
+#notice:empty{display:none}
+#notice[data-tone=success]{color:var(--green);background:var(--green-soft);border-color:#2c6554}
+#notice[data-tone=error]{color:var(--red);background:#38252f;border-color:#68404e}
+#notice[data-tone=warning]{color:var(--amber);background:#342e24;border-color:#5e503b}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.section-caption{font-size:11px;color:var(--muted);white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:var(--field);border:1px solid var(--line);border-radius:13px;margin-bottom:13px}
+.tabs button{border:1px solid transparent;background:transparent;min-width:0;padding:8px 2px;min-height:40px;border-radius:9px;color:var(--muted);font-size:12px;white-space:nowrap}
+.tabs button.active{background:#2b4363;border-color:#4a658a;color:#e2eeff}
+#tasks{display:grid;gap:8px}
+.task{display:grid;grid-template-columns:24px 61px minmax(0,1fr);align-items:center;gap:12px;min-height:76px;padding:13px 12px;border:1px solid var(--line);border-radius:14px;background:#111a29;cursor:pointer;min-width:0;touch-action:manipulation}
+.task.is-next{background:#192d49;border-color:#628cc6}
+.task input{display:block;position:relative;appearance:none;-webkit-appearance:none;width:24px;height:24px;min-width:24px;margin:0;padding:0;border:1.6px solid #6b7f9b;border-radius:8px;background:#0e1725;cursor:pointer;outline:none}
+.task input:checked{background:var(--green);border-color:var(--green)}
+.task input:checked::after{content:"";position:absolute;width:6px;height:11px;left:8px;top:4px;border:solid #12352c;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.task input:disabled{cursor:default}
+.task-time{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.task time{font-size:17px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
+.next-tag{font-size:10px;font-weight:650;color:var(--blue)}
+.task-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
+.task-name{font-size:15px;font-weight:550;line-height:1.5;overflow-wrap:anywhere}
+.task-meta{font-size:11px;color:var(--muted)}
+.task.done{background:#12221f;border-color:#25463b}
+.task.done .task-name,.task.done time{color:#95b5a8;text-decoration:line-through;text-decoration-color:#587c6c}
+.task.done .task-meta{color:#89a99c}
+.empty-state{text-align:center;color:var(--muted);padding:27px 6px;font-size:13px;line-height:1.7}
+.empty-state strong{display:block;color:var(--text);font-size:15px;margin-bottom:5px;font-weight:600}
+.tools-heading{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.tools-heading svg{color:var(--blue)}
+.help{font-size:13px;line-height:1.7;color:var(--muted)}
+details>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:30px;font-weight:650;font-size:15px;cursor:pointer;min-width:0}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"";width:7px;height:7px;border:solid #9daec6;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-left:auto;margin-right:4px;flex-shrink:0}
+details[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details[open]>summary{margin-bottom:13px}
+#importDetails{margin-top:16px;border-top:1px solid var(--line);padding-top:15px}
+#importDetails>summary{font-size:13px;color:var(--muted)}
+#cloud>summary svg{color:var(--blue)}
+.cloud-card{padding-top:17px;padding-bottom:17px}
+.sync-actions{display:flex;gap:8px;margin-top:10px}
+.sync-actions button{flex:1;min-width:0;font-size:12px;padding:9px 8px}
+#cloudInfo{margin-top:12px}
+#linkBox{background:#172a43;border-color:#567aab}
+#linkInfo{font-size:14px;line-height:1.65}
+#connectForLink{display:block;color:#b6d4ff;font-size:13px;margin-top:9px;text-underline-offset:3px}
+.footer{color:#8092ab;text-align:center;font-size:11px;margin-top:24px;line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:359px){main{padding-left:12px;padding-right:12px}.card{padding:16px;border-radius:18px}header{gap:9px}.brand-icon{width:36px;height:36px;border-radius:11px}h1{font-size:22px}.version{font-size:10px;padding:3px 5px}.task{gap:9px;padding:12px 9px;grid-template-columns:24px 55px minmax(0,1fr)}.task-name{font-size:14px}.task time{font-size:16px}.next-content{gap:10px}.next-time{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body><main>
+<header>
+  <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="4"/><path d="M8 3v3m8-3v3M8 13l3 3 5-6"/></svg></div>
+  <div class="brand-copy"><h1>Daily Posting</h1><p class="subtitle">7 เพจ · 16 โพสต์ต่อวัน</p></div><span class="version">V3.1</span>
+</header>
+<section class="card overview" aria-label="ภาพรวมการโพสต์">
+  <span class="eyebrow">ตารางประจำวันที่</span>
+  <label class="date-field" for="date">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+    <span id="dateLabel" aria-hidden="true">เลือกวันที่</span>
+    <svg class="date-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+    <input id="date" type="date" aria-label="วันที่ของตารางโพสต์">
+  </label>
+  <div class="stats"><div><span class="stat-label">ลงแล้ว / ทั้งหมด</span><div class="big" id="count">0/0</div></div><div class="remaining-stat"><span class="stat-label">คงเหลือ</span><div class="big" id="remaining">0</div></div></div>
+  <div class="progress-copy"><span>ความคืบหน้าของวัน</span><span id="percent">0%</span></div>
+  <div class="track" id="progress" role="progressbar" aria-label="ความคืบหน้าการโพสต์" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+  <div id="next"></div>
+  <div id="syncStatus" role="status"></div><p id="notice" role="status"></p>
 </section>
-<section><details id="cloud"><summary>Cloud Sync / เชื่อมต่ออุปกรณ์</summary>
-<p class="help">ใช้รหัส SYNC_TOKEN ที่ตั้งใน Cloudflare เท่านั้น ไม่ใช่รหัส GitHub รหัสจะเก็บในเบราว์เซอร์หรือเว็บแอปนี้ และไม่ถูกใส่ลงในลิงก์ตาราง</p>
-<label>รหัสเชื่อมต่อ<input id="token" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" placeholder="SYNC_TOKEN"></label>
-<button class="primary" id="connect">เชื่อมต่อ / บันทึกรหัส</button>
-<div class="sync-actions"><button id="refresh">ซิงก์ตอนนี้</button><button id="disconnect">ลืมรหัสบนเครื่องนี้</button></div>
-<p class="help" id="cloudInfo">เชื่อมต่อครั้งแรกแยกใน PC, Safari, แอปหน้าจอโฮม และป๊อปอัป หาก iOS แยกพื้นที่จัดเก็บ</p>
-<button id="seed" class="minor" hidden>ย้ายตารางเดิมจากเครื่องนี้ขึ้น Cloud</button>
-</details><div id="linkBox" hidden><p id="linkInfo"></p><button class="primary" id="applyLink">นำเข้าตารางจากลิงก์</button><button class="minor" id="cancelLink">ยกเลิกลิงก์นี้</button></div></section>
-<section><details id="settings"><summary>จัดตาราง / ปรับเวลา</summary>
-<div class="grid" style="margin-top:14px"><label>เริ่ม<input id="start" type="time" value="11:00"></label><label>จบไม่เกิน<input id="end" type="time" value="22:30"></label><label>โพสต์ที่ 2 (ไม่บังคับ)<input id="second" type="time"></label><label>เริ่มต่อ (ปรับเฉพาะที่เหลือ)<input id="resume" type="time"></label></div>
-<button class="primary" id="generate">สร้างตารางใหม่ (คำนวณในแอป)</button><button class="primary" id="reschedule">จัดเวลาเฉพาะที่เหลือ</button>
-<details id="importDetails" style="margin-top:14px"><summary>นำเข้าตารางจาก ChatGPT</summary><p class="help">วางตาราง เวลา | เพจ (รอบ) หรือข้อความทีละบรรทัด ระบบเก็บสถานะและเวลาเดิมของโพสต์ที่ลงแล้ว</p><textarea id="paste" placeholder="11:00 | จุติเชิญป้ายนี้ (1)"></textarea><button class="primary" id="import">นำเข้าตาราง</button><button class="primary" id="export">คัดลอกข้อมูลให้ ChatGPT</button></details>
+<section class="card" id="linkBox" hidden aria-label="ตารางจากลิงก์">
+  <p id="linkInfo"></p><a id="connectForLink" href="#cloud">ไปที่การเชื่อมต่อ Cloud Sync</a>
+  <button class="primary" id="applyLink">นำเข้าตารางจากลิงก์</button><button class="minor quiet" id="cancelLink">ยกเลิกลิงก์นี้</button>
+</section>
+<section class="card checklist" aria-labelledby="checklistTitle">
+  <div class="section-head"><h2 id="checklistTitle">เช็กลิสต์โพสต์</h2><span class="section-caption">แตะเมื่อลงโพสต์แล้ว</span></div>
+  <div class="tabs" role="group" aria-label="กรองรายการโพสต์"><button data-filter="all" class="active" aria-pressed="true">ทั้งหมด</button><button data-filter="pending" aria-pressed="false">ยังไม่ลง</button><button data-filter="done" aria-pressed="false">ลงแล้ว</button></div>
+  <div id="tasks"></div>
+</section>
+<section class="card" aria-labelledby="chatgptTitle">
+  <div class="tools-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M7 9h9M7 13h6"/></svg><h2 id="chatgptTitle">รับตารางจาก ChatGPT</h2></div>
+  <p class="help">ขอตารางหรือปรับเวลาในแชต แล้วเปิดลิงก์ที่ได้รับ หากจะจัดเวลาใหม่ คัดลอกสถานะด้านล่างส่งให้ ChatGPT ได้เลย</p>
+  <button class="secondary" id="export">คัดลอกสถานะไปให้ ChatGPT</button>
+  <details id="importDetails"><summary>วางตารางจากข้อความ</summary><p class="help">วางตารางที่ได้รับจาก ChatGPT รายการที่ลงแล้วจะเก็บสถานะและเวลาเดิมไว้</p><label class="field-label" for="paste">ตารางโพสต์</label><textarea id="paste" aria-label="ตารางโพสต์จาก ChatGPT" placeholder="11:00 | จุติเชิญป้ายนี้ (1)" spellcheck="false"></textarea><button class="primary" id="import">นำเข้าตารางขึ้น Cloud</button></details>
+</section>
+<section class="card cloud-card"><details id="cloud"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .6-10A7 7 0 0 1 21 10a4 4 0 0 1-1 8H7Z"/></svg>Cloud Sync / เชื่อมต่ออุปกรณ์</summary>
+  <p class="help">ใช้รหัสเชื่อมต่อเดิมบนทุกอุปกรณ์ กรอกครั้งแรกในแต่ละเบราว์เซอร์หรือแอปหน้าจอโฮม</p>
+  <label class="field-label" for="token">รหัสเชื่อมต่อ (SYNC_TOKEN)</label><input id="token" type="password" autocomplete="current-password" spellcheck="false" autocapitalize="off" placeholder="วางรหัสเชื่อมต่อของคุณ">
+  <button class="primary" id="connect">เชื่อมต่อ / บันทึกรหัส</button>
+  <div class="sync-actions"><button id="refresh">ซิงก์ตอนนี้</button><button class="quiet" id="disconnect">ลืมรหัสบนเครื่องนี้</button></div>
+  <p class="help" id="cloudInfo">ใช้รหัส SYNC_TOKEN ที่ตั้งไว้ใน Cloudflare รหัสนี้จะไม่ถูกใส่ในลิงก์ตาราง</p>
+  <button id="seed" class="minor" hidden>ย้ายตารางเดิมจากเครื่องนี้ขึ้น Cloud</button>
 </details></section>
-<section><h2>เช็กลิสต์</h2><div class="tabs"><button data-filter="all" class="active">ทั้งหมด</button><button data-filter="pending">ยังไม่ลง</button><button data-filter="done">ลงแล้ว</button></div><div id="tasks"></div></section></main><script>
+<p class="footer">จัดตารางกับ ChatGPT · ติ๊กความคืบหน้าได้ที่นี่</p>
+</main><script>
+
 'use strict';
 const API='https://daily-posting-sync.patsawee-mint.workers.dev/api/day';
 const TOKEN_KEY='daily-posting-v3-token',CACHE_KEY='daily-posting-v3-cache',LEGACY_KEY='daily-posting-v1';
@@ -38,23 +181,47 @@ function readObject(k){try{const o=JSON.parse(getStorage(k,'{}'));return o&&type
 let token=getStorage(TOKEN_KEY,''),cache=readObject(CACHE_KEY),legacy=readObject(LEGACY_KEY);
 let record=null,online=false,busy=false,filter='all',pendingLink=null,linkHandled=false;
 const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const now=()=>new Date().toTimeString().slice(0,5);
 function validDay(s){return /^\d{4}-\d\d-\d\d$/.test(s||'')&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s}
 function mins(t){if(!/^\d\d:\d\d$/.test(t))throw Error('กรุณาระบุเวลา');let [h,m]=t.split(':').map(Number);if(h>23||m>59)throw Error('เวลาไม่ถูกต้อง');return h*60+m}
 const fmt=n=>`${String(Math.floor(n/60)%24).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`;
-function notify(s=''){$('notice').textContent=s}
+function notify(s='',tone='info'){$('notice').textContent=s;$('notice').dataset.tone=tone}
 function legacyPosts(day){const a=legacy[day];return Array.isArray(a)?a.filter(p=>p&&expected.has(p.name)&&Number.isInteger(p.time)&&p.time>=0&&p.time<2880).map(p=>({name:p.name,time:p.time,done:p.done===true})):[]}
 function dayPosts(){return record?.posts?.length?record.posts:legacyPosts($('date').value)}
 function accept(r){if(r.day!==$('date').value)return;record={day:r.day,posts:r.posts,revision:r.revision,schedule_version:r.schedule_version,updated_at:r.updated_at};cache[r.day]=record;putStorage(CACHE_KEY,JSON.stringify(cache));online=true}
 function showCache(){record=cache[$('date').value]||null;online=false;render()}
 class ApiError extends Error{constructor(status,data){super(errors[data?.error]||data?.error||`HTTP ${status}`);this.status=status;this.data=data}}
 async function request(day,body,secret=token){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);try{const res=await fetch(API+'?date='+encodeURIComponent(day),{method:body?'POST':'GET',headers:{Authorization:'Bearer '+secret,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:ctrl.signal});let data;try{data=await res.json()}catch{throw Error('ไม่ได้รับ JSON จาก Worker')}if(!res.ok||!data.ok)throw new ApiError(res.status,data);return data}finally{clearTimeout(timer)}}
-function report(e){if(e instanceof ApiError&&e.status===409&&e.data.current){accept(e.data.current)}else if(!(e instanceof ApiError)||e.status===401||e.status>=500){online=false;if(e.status===401)$('cloud').open=true}notify(e.name==='AbortError'?'เชื่อมต่อ Cloud ไม่ทันเวลา กรุณาลองใหม่':e.message||'เชื่อมต่อไม่สำเร็จ')}
-function render(){const a=dayPosts(),d=a.filter(t=>t.done).length,n=a.length,hasCloud=!!record?.revision; $('count').textContent=`${d}/${n}`;$('remaining').textContent=n-d;$('bar').style.width=(n?d/n*100:0)+'%';$('percent').textContent=`ความคืบหน้า ${n?Math.round(d/n*100):0}%`;const next=a.find(t=>!t.done);$('next').textContent=next?`โพสต์ถัดไป: ${fmt(next.time)} · ${next.name}${next.time>=1440?' (+1 วัน)':''}`:n?'ครบทุกโพสต์แล้ว ✓':'ยังไม่มีตาราง';
-$('syncStatus').textContent=busy?'กำลังติดต่อ Cloud…':online?(hasCloud?'☁ ซิงก์แล้ว · เวอร์ชัน '+record.revision:legacyPosts($('date').value).length?'☁ เชื่อมต่อแล้ว · มีข้อมูล V2 ในเครื่อง ยังไม่ได้ย้ายขึ้น Cloud':'☁ เชื่อมต่อแล้ว · วันนี้ยังไม่มีตารางบน Cloud'):'ยังไม่ได้เชื่อม Cloud · '+(a.length?'แสดงข้อมูลในเครื่องเท่านั้น':'กรุณาเชื่อมต่ออุปกรณ์');
-$('tasks').replaceChildren();a.forEach(t=>{if(filter==='pending'&&t.done||filter==='done'&&!t.done)return;const row=document.createElement('label');row.className='task'+(t.done?' done':'');const c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.disabled=busy||!online||!hasCloud;c.addEventListener('change',()=>toggle(t.name,c.checked));const tm=document.createElement('time');tm.textContent=fmt(t.time)+(t.time>=1440?' +1':'');const span=document.createElement('span');span.textContent=t.name;row.append(c,tm,span);$('tasks').append(row)});
-$('date').disabled=busy||!!pendingLink;$('connect').disabled=busy;$('refresh').disabled=busy||!token;$('disconnect').disabled=busy||!token;$('token').disabled=busy;['generate','reschedule','import'].forEach(id=>$(id).disabled=busy||!online||!!pendingLink);$('reschedule').disabled||=!hasCloud;$('export').disabled=busy||!a.length;$('seed').hidden=!(online&&!hasCloud&&legacyPosts($('date').value).length);$('seed').disabled=busy||!!pendingLink;$('linkBox').hidden=!pendingLink;$('applyLink').disabled=busy||!online||!pendingLink||!pendingLink.version;$('cancelLink').disabled=busy;
-if(pendingLink)$('linkInfo').textContent='ตารางจาก ChatGPT วันที่ '+pendingLink.day+(pendingLink.version?' · พร้อมนำเข้าเมื่อเชื่อมต่อ':' · ลิงก์รุ่นเก่า ให้คัดลอกตารางไปนำเข้าด้วยตนเอง');
+function report(e){if(e instanceof ApiError&&e.status===409&&e.data.current){accept(e.data.current)}else if(!(e instanceof ApiError)||e.status===401||e.status>=500){online=false;if(e.status===401)$('cloud').open=true}notify(e.name==='AbortError'?'เชื่อมต่อ Cloud ไม่ทันเวลา กรุณาลองใหม่':e.message||'เชื่อมต่อไม่สำเร็จ','error')}
+function displayDay(day){if(!validDay(day))return 'เลือกวันที่';const [y,m,d]=day.split('-').map(Number);return new Intl.DateTimeFormat('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(y,m-1,d,12))}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function render(){
+  const a=dayPosts(),done=a.filter(p=>p.done).length,total=a.length,hasCloud=!!record?.revision,percentage=total?Math.round(done/total*100):0;
+  $('dateLabel').textContent=displayDay($('date').value);
+  $('count').textContent=`${done}/${total}`;$('remaining').textContent=total-done;
+  $('bar').style.width=(total?done/total*100:0)+'%';$('percent').textContent=percentage+'%';$('progress').setAttribute('aria-valuenow',String(percentage));
+  const next=a.find(p=>!p.done),nextBox=$('next');nextBox.replaceChildren();
+  nextBox.dataset.state=next?'pending':total?'complete':'empty';
+  nextBox.append(node('span','next-kicker',next?'โพสต์ถัดไป':total?'เสร็จครบแล้ว':'ยังไม่มีตาราง'));
+  if(next){const content=node('div','next-content');content.append(node('span','next-time',fmt(next.time)),node('span','next-name',next.name+(next.time>=1440?' · วันถัดไป':'')));nextBox.append(content)}
+  else nextBox.append(node('div','next-name',total?'ลงครบทุกโพสต์ของวันที่เลือกแล้ว':'เปิดลิงก์ตารางจาก ChatGPT เพื่อเริ่มต้น'));
+  $('syncStatus').dataset.state=busy?'busy':online?'ready':'offline';
+  $('syncStatus').textContent=busy?'กำลังซิงก์…':online?(hasCloud?'ซิงก์กับ Cloud แล้ว':legacyPosts($('date').value).length?'เชื่อมต่อแล้ว · มีตารางเดิมในเครื่องที่ยังไม่ได้ย้ายขึ้น Cloud':'เชื่อมต่อแล้ว · วันที่นี้ยังไม่มีตาราง'):'ยังไม่ได้เชื่อมต่อ · '+(a.length?'กำลังแสดงข้อมูลในเครื่อง':'เปิด Cloud Sync ด้านล่างเพื่อเชื่อมต่อ');
+  $('tasks').replaceChildren();
+  const shown=a.filter(p=>filter==='pending'?!p.done:filter==='done'?p.done:true);
+  if(!shown.length){const empty=node('div','empty-state');empty.append(node('strong','',!total?'ยังไม่มีรายการของวันที่เลือก':filter==='done'?'ยังไม่มีโพสต์ที่ลงแล้ว':'ลงครบทุกโพสต์แล้ว'),node('span','',!total?'รับตารางจากลิงก์ หรือวางตารางจาก ChatGPT ด้านล่าง':filter==='done'?'เมื่อโพสต์เสร็จ แตะช่องด้านหน้ารายการได้เลย':'ความคืบหน้าของคุณอยู่ในแท็บ «ลงแล้ว»'));$('tasks').append(empty)}
+  shown.forEach(t=>{
+    const row=node('label','task'+(t.done?' done':'')+(t===next?' is-next':''));
+    const c=document.createElement('input');c.type='checkbox';c.checked=t.done;c.disabled=busy||!online||!hasCloud;c.setAttribute('aria-label',t.name+' เวลา '+fmt(t.time)+(t.time>=1440?' วันถัดไป':''));c.addEventListener('change',()=>toggle(t.name,c.checked));
+    const timeBox=node('span','task-time'),tm=node('time','',fmt(t.time));tm.setAttribute('datetime',fmt(t.time));timeBox.append(tm);if(t===next)timeBox.append(node('span','next-tag','ถัดไป'));if(t.time>=1440)timeBox.append(node('span','task-meta','วันถัดไป'));
+    const match=t.name.match(/^(.*) \((\d)\)$/),copy=node('span','task-copy');copy.append(node('span','task-name',match?match[1]:t.name),node('span','task-meta',match?'โพสต์ที่ '+match[2]:''));
+    row.append(c,timeBox,copy);$('tasks').append(row);
+  });
+  document.querySelectorAll('[data-filter]').forEach(b=>{const f=b.dataset.filter,active=f===filter;b.textContent=({all:'ทั้งหมด',pending:'ยังไม่ลง',done:'ลงแล้ว'}[f])+' '+({all:total,pending:total-done,done}[f]);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+  $('date').disabled=busy||!!pendingLink;$('connect').disabled=busy;$('refresh').disabled=busy||!token;$('disconnect').disabled=busy||!token;$('token').disabled=busy;
+  $('import').disabled=busy||!online||!!pendingLink;$('export').disabled=busy||!a.length;
+  $('seed').hidden=!(online&&!hasCloud&&legacyPosts($('date').value).length);$('seed').disabled=busy||!!pendingLink;
+  $('linkBox').hidden=!pendingLink;$('applyLink').disabled=busy||!online||!pendingLink||!pendingLink.version;$('cancelLink').disabled=busy;$('connectForLink').hidden=online;
+  if(pendingLink)$('linkInfo').textContent='ตารางจาก ChatGPT วันที่ '+displayDay(pendingLink.day)+(pendingLink.version?' · พร้อมนำเข้าเมื่อเชื่อมต่อ':' · ลิงก์รุ่นเก่า ให้คัดลอกตารางไปนำเข้าจากข้อความ');
 }
 async function action(fn,{quiet=false}={}){if(busy)return;busy=true;if(!quiet)notify();render();try{await fn()}catch(e){report(e)}finally{busy=false;render()}}
 async function load(){if(!token){online=false;return}const d=$('date').value;if(!validDay(d))throw Error('วันที่ไม่ถูกต้อง');accept(await request(d))}
@@ -62,30 +229,30 @@ function nextVersion(){return Date.now()}
 async function send(body){const d=$('date').value;return request(d,{date:d,revision:record.revision,...body})}
 async function commit(body,{retry=false}={}){try{accept(await send(body))}catch(e){if(retry&&e instanceof ApiError&&e.status===409&&e.data.error==='revision_conflict'&&e.data.current){accept(e.data.current);accept(await send(body))}else throw e}}
 function toggle(name,done){return action(async()=>{if(!online||!record?.revision)throw Error('เชื่อมต่อ Cloud ก่อน');const old=record.posts.find(p=>p.name===name);try{await commit({action:'toggle',name,done})}catch(e){if(e instanceof ApiError&&e.status===409&&e.data.current){accept(e.data.current);const current=record.posts.find(p=>p.name===name);if(current?.done===done)return;if(current&&current.done===old.done){await commit({action:'toggle',name,done});return}}throw e}})}
-function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function order(){return [...shuffle(names).map(n=>n+' (1)'),...shuffle(names).map(n=>n+' (2)'),...shuffle(names.slice(0,2)).map(n=>n+' (3)')]}
-function times(n,start,end,second){if(!n)return [];if(end<start)end+=1440;if(start>end||end>=2880)throw Error('เวลาจบไม่ถูกต้อง');if(n===1)return [start];let out=[start];if(second!==undefined){if(second<=start&&end>=1440)second+=1440;if(second-start<15||second>end)throw Error('โพสต์ที่ 2 ต้องอยู่ในช่วงที่กำหนด และห่างอย่างน้อย 15 นาที');out.push(second)}let c=n-out.length,b=out.at(-1);if(end-b<c*15)throw Error('เวลาไม่พอสำหรับเว้นอย่างน้อย 15 นาทีต่อโพสต์');if(!c)return out;let w=Array.from({length:c},()=>.8+Math.random()*.4),s=w.reduce((a,b)=>a+b,0),extra=end-b-c*15,acc=0;w.forEach((x,i)=>{acc+=x;out.push(b+(i+1)*15+Math.round(extra*acc/s))});return out}
 function parseTable(text){let parsed=[],last=-1,offset=0;for(const line of text.split('\n')){const m=line.replace(/\*/g,'').match(/(\d{1,2}:\d{2})(\s*\+1)?\s*[|\t–—-]?\s*(.+?)\s*\((\d)\)/);if(!m)continue;let name=m[3].replace(/^[|\s]+|[|\s]+$/g,'').replace('เรือน่ะ มีอยู่จริง','เรือน่ะมีอยู่จริง');const full=`${name} (${m[4]})`;if(!expected.has(full))throw Error('ไม่รู้จักเพจหรือรอบ '+full);let t=mins(m[1].padStart(5,'0'));if(m[2])offset=1440;if(t+offset<last)offset+=1440;last=t+offset;if(last>=2880)throw Error('เวลาเกิน 2 วัน');parsed.push({name:full,time:last,done:false})}if(!parsed.length||new Set(parsed.map(p=>p.name)).size!==parsed.length)throw Error('ไม่พบรายการหรือมีโพสต์ซ้ำ');return parsed}
 function merge(incoming,old){const done=old.filter(p=>p.done), ids=new Set(done.map(p=>p.name));const posts=[...done,...incoming.filter(p=>!ids.has(p.name)).map(p=>({...p,done:false}))];if(posts.length!==16||new Set(posts.map(p=>p.name)).size!==16||!posts.every(p=>expected.has(p.name)))throw Error('ต้องครบ 16 โพสต์ หรือครบเฉพาะรายการที่ยังไม่ลง');return posts.sort((a,b)=>a.time-b.time)}
 async function importPosts(incoming,version,{retry=false}={}){if(!online||!record)throw Error('เชื่อมต่อ Cloud ก่อน');if(version<=record.schedule_version)throw new ApiError(409,{error:'stale_schedule'});const local=record.revision===0?legacyPosts(record.day):[];if(local.length&&local.some(p=>p.done)){if(!confirm('พบรายการที่ติ๊กไว้ใน V2 บนเครื่องนี้ ต้องการรักษารายการเหล่านี้และย้ายขึ้น Cloud พร้อมตารางใหม่หรือไม่? กดยกเลิกเพื่อไม่เปลี่ยนข้อมูล'))throw Error('ยกเลิกการนำเข้า ข้อมูลเดิมยังอยู่');const posts=merge(incoming,local);await commit({action:'seed',posts,schedule_version:version});return}merge(incoming,record.posts);await commit({action:'import',posts:incoming,schedule_version:version},{retry})}
 function clearLink(){pendingLink=null;history.replaceState(null,'',location.pathname+location.search);render()}
-async function applyLink(){if(!pendingLink||!pendingLink.version||!online)return;const link=pendingLink;if(link.version<=record.schedule_version){clearLink();notify('ตารางจากลิงก์นี้ถูกนำเข้าแล้ว หรือมีตารางใหม่กว่า จึงไม่ได้เขียนทับ');return}if(!confirm(`นำเข้าตารางวันที่ ${link.day} ขึ้น Cloud โดยรักษาโพสต์ที่ลงแล้ว?`)){notify('ยังไม่ได้นำเข้า กดปุ่มนำเข้าอีกครั้งได้');return}await importPosts(parseTable(link.text),link.version,{retry:true});clearLink();notify('นำเข้าและซิงก์ตารางสำเร็จ')}
-function readLink(){const q=new URLSearchParams(location.hash.slice(1));if(!q.has('posts'))return false;const d=q.get('date'),v=q.get('v');if(!validDay(d)){notify('วันที่ในลิงก์ไม่ถูกต้อง');return false}const version=v&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):null;pendingLink={day:d,text:q.get('posts'),version};linkHandled=false;$('date').value=d;$('paste').value=pendingLink.text;showCache();if(!version){$('settings').open=true;$('importDetails').open=true;notify('ลิงก์รุ่นเก่าไม่มีเลขเวอร์ชัน เพื่อความปลอดภัยให้กดยกเลิกลิงก์ แล้วกดนำเข้าตารางจากช่องข้อความเองหากต้องการ')}if(!token)$('cloud').open=true;render();return true}
+async function applyLink(){if(!pendingLink||!pendingLink.version||!online)return;const link=pendingLink;if(link.version<=record.schedule_version){clearLink();notify('ตารางจากลิงก์นี้ถูกนำเข้าแล้ว หรือมีตารางใหม่กว่า จึงไม่ได้เขียนทับ');return}if(!confirm(`นำเข้าตารางวันที่ ${link.day} ขึ้น Cloud โดยรักษาโพสต์ที่ลงแล้ว?`)){notify('ยังไม่ได้นำเข้า กดปุ่มนำเข้าอีกครั้งได้');return}await importPosts(parseTable(link.text),link.version,{retry:true});clearLink();notify('นำเข้าและซิงก์ตารางสำเร็จ','success')}
+function readLink(){const q=new URLSearchParams(location.hash.slice(1));if(!q.has('posts'))return false;const d=q.get('date'),v=q.get('v');if(!validDay(d)){notify('วันที่ในลิงก์ไม่ถูกต้อง');return false}const version=v&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0?Number(v):null;pendingLink={day:d,text:q.get('posts'),version};linkHandled=false;$('date').value=d;$('paste').value=pendingLink.text;showCache();if(!version){$('importDetails').open=true;notify('ลิงก์รุ่นเก่าไม่มีเลขเวอร์ชัน เพื่อความปลอดภัยให้กดยกเลิกลิงก์ แล้วกดนำเข้าตารางจากช่องข้อความเองหากต้องการ')}if(!token)$('cloud').open=true;render();return true}
 async function maybeLink(){if(pendingLink?.version&&online&&!linkHandled){linkHandled=true;await applyLink()}}
-$('connect').onclick=()=>action(async()=>{const t=$('token').value.trim()||token;if(t.length<32)throw Error('รหัส SYNC_TOKEN ต้องยาวอย่างน้อย 32 ตัวอักษร');const r=await request($('date').value,undefined,t);token=t;const stored=putStorage(TOKEN_KEY,t);$('token').value='';accept(r);notify(stored?'เชื่อมต่อสำเร็จ':'เชื่อมต่อสำเร็จ แต่เครื่องนี้ไม่อนุญาตให้บันทึกรหัส');$('cloud').open=false;await maybeLink()});
-$('refresh').onclick=()=>action(async()=>{await load();notify('ซิงก์ข้อมูลล่าสุดแล้ว');await maybeLink()});
+$('connect').onclick=()=>action(async()=>{const t=$('token').value.trim()||token;if(t.length<32)throw Error('รหัส SYNC_TOKEN ต้องยาวอย่างน้อย 32 ตัวอักษร');const r=await request($('date').value,undefined,t);token=t;const stored=putStorage(TOKEN_KEY,t);$('token').value='';accept(r);notify(stored?'เชื่อมต่อสำเร็จ':'เชื่อมต่อสำเร็จ แต่เครื่องนี้ไม่อนุญาตให้บันทึกรหัส',stored?'success':'warning');$('cloud').open=false;await maybeLink()});
+$('refresh').onclick=()=>action(async()=>{await load();notify('ซิงก์ข้อมูลล่าสุดแล้ว','success');await maybeLink()});
 $('disconnect').onclick=()=>{if(!confirm('ลืมรหัสในเครื่องนี้? ข้อมูลบน Cloud จะไม่ถูกลบ'))return;token='';removeStorage(TOKEN_KEY);removeStorage(CACHE_KEY);cache={};record=null;online=false;notify('ลืมรหัสแล้ว');$('cloud').open=true;render()};
-$('seed').onclick=()=>action(async()=>{const posts=legacyPosts($('date').value);if(!confirm('ย้ายตารางและสถานะจาก V2 ในเครื่องนี้ขึ้น Cloud?'))return;await commit({action:'seed',posts,schedule_version:nextVersion()});notify('ย้ายข้อมูลสำเร็จ ตาราง V2 เดิมยังเก็บไว้')});
+$('seed').onclick=()=>action(async()=>{const posts=legacyPosts($('date').value);if(!confirm('ย้ายตารางและสถานะจาก V2 ในเครื่องนี้ขึ้น Cloud?'))return;await commit({action:'seed',posts,schedule_version:nextVersion()});notify('ย้ายข้อมูลสำเร็จ ตาราง V2 เดิมยังเก็บไว้','success')});
 $('applyLink').onclick=()=>action(applyLink);$('cancelLink').onclick=()=>{clearLink();notify('ยกเลิกลิงก์แล้ว')};
-$('generate').onclick=()=>action(async()=>{if(!online||!record)return;const existing=dayPosts(),done=existing.filter(p=>p.done);if(done.length===16)throw Error('ลงครบแล้ว');if(existing.length&&!confirm('สร้างตารางสำหรับรายการที่ยังไม่ลง โดยคงโพสต์ที่ลงแล้ว?'))return;const ids=new Set(done.map(p=>p.name)),pending=order().filter(n=>!ids.has(n));let start=mins($('start').value),end=mins($('end').value),second=$('second').value?mins($('second').value):undefined;if(done.length&&Math.max(...done.map(p=>p.time))>=start)throw Error('เวลาเริ่มต้องหลังโพสต์ที่ลงล่าสุด หรือใช้จัดเวลาเฉพาะที่เหลือ');const ts=times(pending.length,start,end,second);const incoming=pending.map((name,i)=>({name,time:ts[i],done:false}));await importPosts(incoming,nextVersion());notify('สร้างและซิงก์ตารางแล้ว')});
-$('reschedule').onclick=()=>action(async()=>{if(!record?.revision||!online)return;const pending=record.posts.filter(p=>!p.done);if(!pending.length)throw Error('ไม่มีโพสต์ที่เหลือ');let start=mins($('resume').value||now()),end=mins($('end').value);const last=Math.max(-1,...record.posts.filter(p=>p.done).map(p=>p.time));if(last>=1440&&start<720){start+=1440;end+=1440}if(start<last)throw Error('เวลาเริ่มต่ออยู่ก่อนโพสต์ที่ลงล่าสุด');const ts=times(pending.length,start,end);const incoming=pending.map((p,i)=>({...p,time:ts[i]}));await importPosts(incoming,nextVersion());notify('ปรับเฉพาะรายการที่เหลือและซิงก์แล้ว')});
-$('import').onclick=()=>action(async()=>{const incoming=parseTable($('paste').value);if(!confirm('นำเข้าตารางนี้ขึ้น Cloud โดยเก็บรายการที่ลงแล้ว? ตรวจสอบวันที่และเวลาว่าเป็นตารางล่าสุด'))return;await importPosts(incoming,nextVersion());notify('นำเข้าและซิงก์ตารางสำเร็จ')});
-$('export').onclick=async()=>{const text='วันที่ '+$('date').value+'\n'+dayPosts().map(t=>fmt(t.time)+(t.time>=1440?' +1':'')+' | '+t.name+(t.done?' [ลงแล้ว]':' [ยังไม่ลง]')).join('\n');try{await navigator.clipboard.writeText(text);notify('คัดลอกแล้ว นำไปวางใน ChatGPT ได้เลย')}catch{$('settings').open=true;$('importDetails').open=true;$('paste').value=text;$('paste').focus();$('paste').select();notify('กรุณาคัดลอกข้อความที่เลือก')}};
+$('import').onclick=()=>action(async()=>{const incoming=parseTable($('paste').value);if(!confirm('นำเข้าตารางนี้ขึ้น Cloud โดยเก็บรายการที่ลงแล้ว? ตรวจสอบวันที่และเวลาว่าเป็นตารางล่าสุด'))return;await importPosts(incoming,nextVersion());notify('นำเข้าและซิงก์ตารางสำเร็จ','success')});
+$('export').onclick=async()=>{const text='วันที่ '+$('date').value+'\n'+dayPosts().map(t=>fmt(t.time)+(t.time>=1440?' +1':'')+' | '+t.name+(t.done?' [ลงแล้ว]':' [ยังไม่ลง]')).join('\n');try{await navigator.clipboard.writeText(text);notify('คัดลอกแล้ว นำไปวางใน ChatGPT ได้เลย','success')}catch{$('importDetails').open=true;$('paste').value=text;$('paste').scrollIntoView({block:'center'});$('paste').focus();$('paste').select();notify('กรุณาคัดลอกข้อความที่เลือก')}};
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('date').value=today();$('resume').value=now();$('date').onchange=()=>{showCache();return action(load)};
+if(navigator.standalone===true)document.body.classList.add('standalone');
+$('connectForLink').onclick=e=>{e.preventDefault();$('cloud').open=true;$('cloud').scrollIntoView({block:'start'})};
+function openDatePicker(e){const input=$('date');if(input.disabled||typeof input.showPicker!=='function')return;try{input.showPicker();if(e.type==='keydown')e.preventDefault()}catch{}}
+$('date').addEventListener('click',openDatePicker);$('date').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openDatePicker(e)});
+$('date').value=today();$('date').onchange=()=>{showCache();return action(load)};
 showCache();readLink();if(!token)$('cloud').open=true;if(token)action(async()=>{await load();await maybeLink()});
 window.addEventListener('hashchange',()=>{if(busy){notify('กำลังซิงก์ กรุณาเปิดลิงก์ใหม่อีกครั้งหลังเสร็จ');return}if(readLink()&&token)action(async()=>{await load();await maybeLink()})});
 function autoRefresh(){if(!busy&&token&&document.visibilityState==='visible')action(load,{quiet:true})}
 window.addEventListener('focus',autoRefresh);window.addEventListener('pageshow',autoRefresh);document.addEventListener('visibilitychange',autoRefresh);setInterval(autoRefresh,15000);
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+
 </script></body></html>
