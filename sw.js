@@ -1,4 +1,4 @@
-const CACHE='daily-posting-v3-1';
+const CACHE='daily-posting-v3-2';
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'].map(x=>new Request(x,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{await Promise.all((await caches.keys()).filter(k=>k.startsWith('daily-posting-')&&k!==CACHE).map(k=>caches.delete(k)));await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith((async()=>{try{return await fetch(e.request)}catch{const c=await caches.open(CACHE);return (await c.match(e.request,{ignoreSearch:true}))||(e.request.mode==='navigate'&&await c.match('./index.html'))||Response.error()}})())});

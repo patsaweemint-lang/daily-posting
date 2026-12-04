@@ -125,7 +125,7 @@ details[open]>summary{margin-bottom:13px}
 <body><main>
 <header>
   <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="4"/><path d="M8 3v3m8-3v3M8 13l3 3 5-6"/></svg></div>
-  <div class="brand-copy"><h1>Daily Posting</h1><p class="subtitle">7 เพจ · 16 โพสต์ต่อวัน</p></div><span class="version">V3.1</span>
+  <div class="brand-copy"><h1>Daily Posting</h1><p class="subtitle" id="quotaSummary">4 เพจ · 12 โพสต์ต่อวัน</p></div><span class="version">V3.2</span>
 </header>
 <section class="card overview" aria-label="ภาพรวมการโพสต์">
   <span class="eyebrow">ตารางประจำวันที่</span>
@@ -154,7 +154,7 @@ details[open]>summary{margin-bottom:13px}
   <div class="tools-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-2 2V11.5A8.5 8.5 0 0 1 10.5 3h2a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M7 9h9M7 13h6"/></svg><h2 id="chatgptTitle">รับตารางจาก ChatGPT</h2></div>
   <p class="help">ขอตารางหรือปรับเวลาในแชต แล้วเปิดลิงก์ที่ได้รับ หากจะจัดเวลาใหม่ คัดลอกสถานะด้านล่างส่งให้ ChatGPT ได้เลย</p>
   <button class="secondary" id="export">คัดลอกสถานะไปให้ ChatGPT</button>
-  <details id="importDetails"><summary>วางตารางจากข้อความ</summary><p class="help">วางตารางที่ได้รับจาก ChatGPT รายการที่ลงแล้วจะเก็บสถานะและเวลาเดิมไว้</p><label class="field-label" for="paste">ตารางโพสต์</label><textarea id="paste" aria-label="ตารางโพสต์จาก ChatGPT" placeholder="11:00 | จุติเชิญป้ายนี้ (1)" spellcheck="false"></textarea><button class="primary" id="import">นำเข้าตารางขึ้น Cloud</button></details>
+  <details id="importDetails"><summary>วางตารางจากข้อความ</summary><p class="help">วางตารางที่ได้รับจาก ChatGPT รายการที่ลงแล้วจะเก็บสถานะและเวลาเดิมไว้</p><label class="field-label" for="paste">ตารางโพสต์</label><textarea id="paste" aria-label="ตารางโพสต์จาก ChatGPT" placeholder="11:35 | เรือน่ะมีอยู่จริง (1)" spellcheck="false"></textarea><button class="primary" id="import">นำเข้าตารางขึ้น Cloud</button></details>
 </section>
 <section class="card cloud-card"><details id="cloud"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 .6-10A7 7 0 0 1 21 10a4 4 0 0 1-1 8H7Z"/></svg>Cloud Sync / เชื่อมต่ออุปกรณ์</summary>
   <p class="help">ใช้รหัสเชื่อมต่อเดิมบนทุกอุปกรณ์ กรอกครั้งแรกในแต่ละเบราว์เซอร์หรือแอปหน้าจอโฮม</p>
@@ -171,9 +171,31 @@ details[open]>summary{margin-bottom:13px}
 const API='https://daily-posting-sync.patsawee-mint.workers.dev/api/day';
 const TOKEN_KEY='daily-posting-v3-token',CACHE_KEY='daily-posting-v3-cache',LEGACY_KEY='daily-posting-v1';
 const $=id=>document.getElementById(id);
-const names=['เรือน่ะมีอยู่จริง','ทนาย','หนทางสู่นิพพาน','สายด่วน1669','ณ นารี','จุติเชิญป้ายนี้','รับพอล'];
-const expected=new Set(names.flatMap((p,i)=>Array.from({length:i<2?3:2},(_,j)=>`${p} (${j+1})`)));
-const errors={unauthorized:'รหัสไม่ตรงกับ SYNC_TOKEN ใน Cloudflare',secret_not_configured_or_too_short:'ตรวจสอบ Secret ใน Cloudflare (อย่างน้อย 32 ตัวอักษร)',stale_schedule:'ลิงก์ตารางนี้เก่ากว่าหรือเท่ากับตารางที่ซิงก์แล้ว ไม่ได้เขียนทับข้อมูล',revision_conflict:'ข้อมูลเปลี่ยนจากอีกอุปกรณ์ กรุณาตรวจสอบแล้วลองใหม่',day_already_exists:'วันที่นี้มีตารางบน Cloud อยู่แล้ว ไม่ได้นำข้อมูลเดิมมาทับ',incomplete_schedule:'ตารางต้องครบ 16 โพสต์ รวมโพสต์ที่ลงแล้ว',invalid_schedule_version:'เวอร์ชันตารางหรือเวลาของอุปกรณ์ไม่ถูกต้อง',internal_error:'Worker มีข้อผิดพลาด กรุณาลองใหม่',invalid_post:'ชื่อเพจ รอบ หรือเวลาไม่ถูกต้อง'};
+// The active roster is 4 pages × 3 posts. Four rounds are accepted only when
+// explicitly supplied in a complete schedule; no posts or times are generated.
+const activeNames=['เรือน่ะมีอยู่จริง','หนทางสู่นิพพาน','รับพอล','สายด่วน1669'];
+const legacyNames=['เรือน่ะมีอยู่จริง','ทนาย','หนทางสู่นิพพาน','สายด่วน1669','ณ นารี','จุติเชิญป้ายนี้','รับพอล'];
+const rounds=(pages,count)=>pages.flatMap((page,i)=>Array.from({length:typeof count==='function'?count(i):count},(_,j)=>`${page} (${j+1})`));
+const scheduleProfiles=[rounds(activeNames,3),rounds(activeNames,4),rounds(legacyNames,i=>i<2?3:2)].map(a=>new Set(a));
+const expected=new Set(scheduleProfiles.flatMap(s=>[...s]));
+const scheduleError='ตารางไม่ครบตามโควตา: 4 เพจ เพจละ 3 หรือ 4 โพสต์ (หรือชุดเดิม 7 เพจ) รวมรายการที่ลงแล้ว';
+function validPosts(posts){
+  if(!Array.isArray(posts)||posts.length>expected.size)return false;
+  const ids=new Set();
+  for(const p of posts){
+    if(!p||!expected.has(p.name)||ids.has(p.name)||!Number.isInteger(p.time)||p.time<0||p.time>=2880||typeof p.done!=='boolean')return false;
+    ids.add(p.name);
+  }
+  return true;
+}
+function validSchedule(posts,{requireExtraDone=true}={}){
+  if(!validPosts(posts)||!posts.length)return false;
+  const ids=new Set(posts.map(p=>p.name));
+  // Completed posts from a former roster stay in the day's history. Extra
+  // unfinished posts cannot silently change the roster or inflate the quota.
+  return scheduleProfiles.some(profile=>[...profile].every(name=>ids.has(name))&&posts.every(p=>profile.has(p.name)||!requireExtraDone||p.done));
+}
+const errors={unauthorized:'รหัสไม่ตรงกับ SYNC_TOKEN ใน Cloudflare',secret_not_configured_or_too_short:'ตรวจสอบ Secret ใน Cloudflare (อย่างน้อย 32 ตัวอักษร)',stale_schedule:'ลิงก์ตารางนี้เก่ากว่าหรือเท่ากับตารางที่ซิงก์แล้ว ไม่ได้เขียนทับข้อมูล',revision_conflict:'ข้อมูลเปลี่ยนจากอีกอุปกรณ์ กรุณาตรวจสอบแล้วลองใหม่',day_already_exists:'วันที่นี้มีตารางบน Cloud อยู่แล้ว ไม่ได้นำข้อมูลเดิมมาทับ',incomplete_schedule:scheduleError,invalid_schedule_version:'เวอร์ชันตารางหรือเวลาของอุปกรณ์ไม่ถูกต้อง',internal_error:'Worker มีข้อผิดพลาด กรุณาลองใหม่',invalid_post:'ชื่อเพจ รอบ หรือเวลาไม่ถูกต้อง'};
 function getStorage(k, fallback){try{return localStorage.getItem(k)??fallback}catch{return fallback}}
 function putStorage(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 function removeStorage(k){try{localStorage.removeItem(k)}catch{}}
@@ -197,6 +219,8 @@ function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 function render(){
   const a=dayPosts(),done=a.filter(p=>p.done).length,total=a.length,hasCloud=!!record?.revision,percentage=total?Math.round(done/total*100):0;
   $('dateLabel').textContent=displayDay($('date').value);
+  const pageCount=total?new Set(a.map(p=>p.name.replace(/ \(\d+\)$/,''))).size:activeNames.length;
+  $('quotaSummary').textContent=total?`${pageCount} เพจ · ${total} โพสต์ในตาราง`:`${activeNames.length} เพจ · ${activeNames.length*3} โพสต์ต่อวัน`;
   $('count').textContent=`${done}/${total}`;$('remaining').textContent=total-done;
   $('bar').style.width=(total?done/total*100:0)+'%';$('percent').textContent=percentage+'%';$('progress').setAttribute('aria-valuenow',String(percentage));
   const next=a.find(p=>!p.done),nextBox=$('next');nextBox.replaceChildren();
@@ -230,7 +254,7 @@ async function send(body){const d=$('date').value;return request(d,{date:d,revis
 async function commit(body,{retry=false}={}){try{accept(await send(body))}catch(e){if(retry&&e instanceof ApiError&&e.status===409&&e.data.error==='revision_conflict'&&e.data.current){accept(e.data.current);accept(await send(body))}else throw e}}
 function toggle(name,done){return action(async()=>{if(!online||!record?.revision)throw Error('เชื่อมต่อ Cloud ก่อน');const old=record.posts.find(p=>p.name===name);try{await commit({action:'toggle',name,done})}catch(e){if(e instanceof ApiError&&e.status===409&&e.data.current){accept(e.data.current);const current=record.posts.find(p=>p.name===name);if(current?.done===done)return;if(current&&current.done===old.done){await commit({action:'toggle',name,done});return}}throw e}})}
 function parseTable(text){let parsed=[],last=-1,offset=0;for(const line of text.split('\n')){const m=line.replace(/\*/g,'').match(/(\d{1,2}:\d{2})(\s*\+1)?\s*[|\t–—-]?\s*(.+?)\s*\((\d)\)/);if(!m)continue;let name=m[3].replace(/^[|\s]+|[|\s]+$/g,'').replace('เรือน่ะ มีอยู่จริง','เรือน่ะมีอยู่จริง');const full=`${name} (${m[4]})`;if(!expected.has(full))throw Error('ไม่รู้จักเพจหรือรอบ '+full);let t=mins(m[1].padStart(5,'0'));if(m[2])offset=1440;if(t+offset<last)offset+=1440;last=t+offset;if(last>=2880)throw Error('เวลาเกิน 2 วัน');parsed.push({name:full,time:last,done:false})}if(!parsed.length||new Set(parsed.map(p=>p.name)).size!==parsed.length)throw Error('ไม่พบรายการหรือมีโพสต์ซ้ำ');return parsed}
-function merge(incoming,old){const done=old.filter(p=>p.done), ids=new Set(done.map(p=>p.name));const posts=[...done,...incoming.filter(p=>!ids.has(p.name)).map(p=>({...p,done:false}))];if(posts.length!==16||new Set(posts.map(p=>p.name)).size!==16||!posts.every(p=>expected.has(p.name)))throw Error('ต้องครบ 16 โพสต์ หรือครบเฉพาะรายการที่ยังไม่ลง');return posts.sort((a,b)=>a.time-b.time)}
+function merge(incoming,old){if(!validPosts(incoming)||!validPosts(old))throw Error('ชื่อเพจ รอบ เวลา หรือรายการโพสต์ซ้ำไม่ถูกต้อง');const done=old.filter(p=>p.done), ids=new Set(done.map(p=>p.name));const posts=[...done,...incoming.filter(p=>!ids.has(p.name)).map(p=>({...p,done:false}))];if(!validSchedule(posts))throw Error(scheduleError);return posts.sort((a,b)=>a.time-b.time)}
 async function importPosts(incoming,version,{retry=false}={}){if(!online||!record)throw Error('เชื่อมต่อ Cloud ก่อน');if(version<=record.schedule_version)throw new ApiError(409,{error:'stale_schedule'});const local=record.revision===0?legacyPosts(record.day):[];if(local.length&&local.some(p=>p.done)){if(!confirm('พบรายการที่ติ๊กไว้ใน V2 บนเครื่องนี้ ต้องการรักษารายการเหล่านี้และย้ายขึ้น Cloud พร้อมตารางใหม่หรือไม่? กดยกเลิกเพื่อไม่เปลี่ยนข้อมูล'))throw Error('ยกเลิกการนำเข้า ข้อมูลเดิมยังอยู่');const posts=merge(incoming,local);await commit({action:'seed',posts,schedule_version:version});return}merge(incoming,record.posts);await commit({action:'import',posts:incoming,schedule_version:version},{retry})}
 function clearLink(){pendingLink=null;history.replaceState(null,'',location.pathname+location.search);render()}
 async function applyLink(){if(!pendingLink||!pendingLink.version||!online)return;const link=pendingLink;if(link.version<=record.schedule_version){clearLink();notify('ตารางจากลิงก์นี้ถูกนำเข้าแล้ว หรือมีตารางใหม่กว่า จึงไม่ได้เขียนทับ');return}if(!confirm(`นำเข้าตารางวันที่ ${link.day} ขึ้น Cloud โดยรักษาโพสต์ที่ลงแล้ว?`)){notify('ยังไม่ได้นำเข้า กดปุ่มนำเข้าอีกครั้งได้');return}await importPosts(parseTable(link.text),link.version,{retry:true});clearLink();notify('นำเข้าและซิงก์ตารางสำเร็จ','success')}
