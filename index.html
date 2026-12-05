@@ -125,7 +125,7 @@ details[open]>summary{margin-bottom:13px}
 <body><main>
 <header>
   <div class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="4"/><path d="M8 3v3m8-3v3M8 13l3 3 5-6"/></svg></div>
-  <div class="brand-copy"><h1>Daily Posting</h1><p class="subtitle" id="quotaSummary">4 เพจ · 12 โพสต์ต่อวัน</p></div><span class="version">V3.2</span>
+  <div class="brand-copy"><h1>Daily Posting</h1><p class="subtitle" id="quotaSummary">4 เพจ · 12–16 โพสต์ต่อวัน</p></div><span class="version">V3.3</span>
 </header>
 <section class="card overview" aria-label="ภาพรวมการโพสต์">
   <span class="eyebrow">ตารางประจำวันที่</span>
@@ -176,9 +176,9 @@ const $=id=>document.getElementById(id);
 const activeNames=['เรือน่ะมีอยู่จริง','หนทางสู่นิพพาน','รับพอล','สายด่วน1669'];
 const legacyNames=['เรือน่ะมีอยู่จริง','ทนาย','หนทางสู่นิพพาน','สายด่วน1669','ณ นารี','จุติเชิญป้ายนี้','รับพอล'];
 const rounds=(pages,count)=>pages.flatMap((page,i)=>Array.from({length:typeof count==='function'?count(i):count},(_,j)=>`${page} (${j+1})`));
-const scheduleProfiles=[rounds(activeNames,3),rounds(activeNames,4),rounds(legacyNames,i=>i<2?3:2)].map(a=>new Set(a));
+const scheduleProfiles=[...Array.from({length:16},(_,mask)=>rounds(activeNames,i=>3+((mask>>i)&1))),rounds(legacyNames,i=>i<2?3:2)].map(a=>new Set(a));
 const expected=new Set(scheduleProfiles.flatMap(s=>[...s]));
-const scheduleError='ตารางไม่ครบตามโควตา: 4 เพจ เพจละ 3 หรือ 4 โพสต์ (หรือชุดเดิม 7 เพจ) รวมรายการที่ลงแล้ว';
+const scheduleError='ตารางไม่ครบตามโควตา: 4 เพจ แต่ละเพจเลือก 3 หรือ 4 โพสต์ได้อิสระ (หรือชุดเดิม 7 เพจ) รวมรายการที่ลงแล้ว';
 function validPosts(posts){
   if(!Array.isArray(posts)||posts.length>expected.size)return false;
   const ids=new Set();
@@ -220,7 +220,7 @@ function render(){
   const a=dayPosts(),done=a.filter(p=>p.done).length,total=a.length,hasCloud=!!record?.revision,percentage=total?Math.round(done/total*100):0;
   $('dateLabel').textContent=displayDay($('date').value);
   const pageCount=total?new Set(a.map(p=>p.name.replace(/ \(\d+\)$/,''))).size:activeNames.length;
-  $('quotaSummary').textContent=total?`${pageCount} เพจ · ${total} โพสต์ในตาราง`:`${activeNames.length} เพจ · ${activeNames.length*3} โพสต์ต่อวัน`;
+  $('quotaSummary').textContent=total?`${pageCount} เพจ · ${total} โพสต์ในตาราง`:`${activeNames.length} เพจ · 12–16 โพสต์ต่อวัน`;
   $('count').textContent=`${done}/${total}`;$('remaining').textContent=total-done;
   $('bar').style.width=(total?done/total*100:0)+'%';$('percent').textContent=percentage+'%';$('progress').setAttribute('aria-valuenow',String(percentage));
   const next=a.find(p=>!p.done),nextBox=$('next');nextBox.replaceChildren();
